@@ -7,3 +7,11 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+Tag.create([
+  { name: '~1000' },
+  { name: '1000~2000' },
+  { name: '2000~3000' },
+  { name: '3000~4000' },
+  { name: '4000~' }
+])
+
