@@ -4,7 +4,7 @@
 <%= form_for @tweet do |f| %>
   <div class="field">
     <%= f.label :name %>
-    <%= f.text_field :name, :size => 140 %>
+    <%= f.text_field :name, :size => 140, id: 'name_field' %>
   </div>
 
   <div class="field">
@@ -14,7 +14,7 @@
 
   <div class="field">
     <%= f.label :address %>
-    <%= f.text_field :address, :size => 140 %>
+    <%= f.text_field :address, :size => 140, id: 'address_field' %>
   </div>
 
   <div class="field">
@@ -31,8 +31,78 @@
                 <% end %>
             </div>
         <% end %>
-    </div>
-  
-  <%= f.submit "Tweetする" %>
+  </div>
+
+
+
+
+<%# ========== ここから地図関連 ========== %>
+  <div id="map"></div>
+  <%= f.hidden_field :lat, id: 'tweet_lat' %>
+  <%= f.hidden_field :lng, id: 'tweet_lng' %>
+  <style>
+    #map {
+      height: 400px; /* サイズを調整 */
+    }
+  </style>
+  <script>
+  let map;
+let marker;
+function initMap() {
+  const defaultLocation = { lat: 35.681236, lng: 139.767125 }; // 初期位置（東京駅）
+  map = new google.maps.Map(document.getElementById('map'), {
+    center: defaultLocation,
+    zoom: 15,
+  });
+  marker = new google.maps.Marker({
+    position: defaultLocation,
+    map: map,
+  });
+  // ========== オートコンプリート処理 ==========
+  // 入力欄のHTML要素を取得
+
+  const input = document.getElementById("name_field");
+  const autocomplete = new google.maps.places.Autocomplete(input, {
+    fields: ["geometry", "name", "formatted_address"], 
+  });
+
+  autocomplete.addListener("place_changed", () => {
+    const place = autocomplete.getPlace();
+    if (!place.geometry || !place.geometry.location) {
+      window.alert("「" + place.name + "」の位置情報が見つかりませんでした。");
+      return;
+    }
+    document.getElementById('name_field').value = place.name;
+    map.setCenter(place.geometry.location);
+    marker.setPosition(place.geometry.location);
+
+    if (place.formatted_address) {
+      document.getElementById('address_field').value = place.formatted_address;
+    }
+
+    // 隠しフィールドに緯度と経度を設定
+    document.getElementById('tweet_lat').value = place.geometry.location.lat();
+    document.getElementById('tweet_lng').value = place.geometry.location.lng();
+  });
+
+  // ========== マーカーのドラッグ終了イベント ==========
+  marker.addListener('dragend', function(e) {
+    // ドラッグ後の緯度経度を取得して隠しフィールドに設定
+    const lat = e.latLng.lat();
+    const lng = e.latLng.lng();
+    document.getElementById('tweet_lat').value = lat;
+    document.getElementById('tweet_lng').value = lng;
+  });
+}
+    
+  </script>
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCvVUlxWFxR-sCijlaQmW_FSbet_Qv2aGY&callback=initMap&libraries=places" async defer></script>
+  <%# ========== ここまで地図関連 ========== %>
+  <div class="actions">
+    <%= f.submit "投稿する" %>
+  </div>
 <% end %>
+
+
+
 <%= link_to "Tweet一覧に戻る", tweets_path %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2025_07_25_131045) do
+ActiveRecord::Schema[7.1].define(version: 2025_08_16_044526) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -58,6 +58,14 @@ ActiveRecord::Schema[7.1].define(version: 2025_07_25_131045) do
     t.index ["user_id"], name: "index_likes_on_user_id"
   end
 
+  create_table "posts", force: :cascade do |t|
+    t.text "jusyo"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.float "lat"
+    t.float "lng"
+  end
+
   create_table "tags", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
@@ -82,6 +90,8 @@ ActiveRecord::Schema[7.1].define(version: 2025_07_25_131045) do
     t.string "address"
     t.string "money"
     t.integer "user_id"
+    t.float "lat"
+    t.float "lng"
   end
 
   create_table "users", force: :cascade do |t|

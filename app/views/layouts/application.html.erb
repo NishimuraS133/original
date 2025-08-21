@@ -1,3 +1,6 @@
+<%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
+<%#= javascript_pack_tag 'application', 'data-turbolinks-track': 'reload' %>
+
 <html>
   <head>
     <title>らくらくグルメマップ（仮）</title>
@@ -7,28 +10,32 @@
 
   <script src="https://kit.fontawesome.com/66c0cf8c4c.js" crossorigin="anonymous"></script>
 
-    <%= stylesheet_link_tag 'application', media: 'all', 'data-turbolinks-track': 'reload' %>
-    <%#= javascript_pack_tag 'application', 'data-turbolinks-track': 'reload' %>
   </head>
 
   <body>
     <header>
-      <h1>らくらくグルメマップ（仮）</h1>
+      <h1>らくらくグルメMAP</h1>
       <div class="header-list">
-      <ul>
-        <li><%= link_to "ホーム", tweets_path %></li>
-       
-      </ul>
-    <% if user_signed_in? %>
-    <%= link_to "マイページ", user_path(current_user) %>
-    <% end %>
+
+        <ul>
+          <li><%= link_to "飲食店一覧", tweets_path %></li>
+        </ul>
+
+        <% if user_signed_in? %>
+          <%= link_to "マイページ", user_path(current_user) %>
+        <% end %>
+
       </div>
     </header>
+
     <main>
       <%= yield %>
     </main>
+
     <footer>
       <p>Copyright © GeekSalon All Rights Reserved.</p>
+      
     </footer>
+
   </body>
 </html>

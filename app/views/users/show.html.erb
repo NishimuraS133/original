@@ -1,29 +1,57 @@
 <%= stylesheet_link_tag 'users_show', :media => "all" %>
-<h1>マイページ</h1>#users#show
-<p>名前 : <%= @user.name %></p>
-<p>メールアドレス : <%= @user.email %></p>
-<p>プロフィール : <%= @user.profile %></p>
 
-<% if @user.image.attached? %>
-     <%= image_tag  @user.image, size: '250x200'%>
-<% end %>
+<h1>マイページ</h1>
 
-<% if current_user.id == @user.id %>
-  <%= link_to "編集する", edit_user_registration_path %>
-<% end %>
+<div class="main">
+  <p>名前 : <%= @user.name %></p>
+  <p>メールアドレス : <%= @user.email %></p>
+  <p>プロフィール : <%= @user.profile %></p>
 
-<h2>ユーザーの投稿一覧</h2>
-<% @user.tweets.each do |t| %>
-  <%= t.user.name %>
-  <%= t.body %>
-<% end %>
-
-#<!-- 以下はいいね機能を実装している場合-->
-<h2>ユーザーがいいねした投稿一覧</h2>
-<% @user.liked_tweets.each do |t| %>
-  <%= t.user.name %>
-  <%= t.body %>
-<% end %>
+  <% if @user.image.attached? %>
+      <%= image_tag  @user.image, size: '250x200'%>
+  <% end %>
 
 
-<%= link_to "Tweet一覧に戻る", tweets_path %>
+
+  <div class="mypage-edit">
+  <% if current_user.id == @user.id %>
+    <%= link_to "編集する", edit_user_registration_path %>
+  <% end %>
+  </div>
+
+  <h2>投稿一覧</h2>
+  <% @user.tweets.each do |t| %>
+    <%= link_to t.name, tweet_path(t.id)%><br>
+  <% end %>
+
+ 
+
+  <div class="like-itirann">
+  <h2>いいねした投稿一覧</h2>
+  <% @user.liked_tweets.each do |t| %>
+    <%= link_to t.name, tweet_path(t) %><br>
+  <% end %>
+  </div>
+
+  <div class="comment-itirann">
+  <h2>コメントした投稿</h2>
+  <% @user.comments.each do |c| %>
+    投稿: <%= link_to c.tweet.name, tweet_path(c.tweet) %><br>
+    コメント内容: <%= c.content %><br>
+    <hr>
+  <% end %>
+  </div>
+</div>
+
+<%= link_to "Tweet一覧に戻る", tweets_path,class:"btn-square-pop" %>
+
+<div style="height:20px;"></div>
+
+    <% if user_signed_in? %>
+      <%= button_to 'ログアウト', destroy_user_session_path, method: :delete, class:"btn-square-pop" %>  
+    <% else %>
+      <%= button_to "ログイン", new_user_session_path, method: :get,class:"btn-square-pop" %>
+    <% end %>
+  
+
+

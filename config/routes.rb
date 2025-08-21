@@ -9,17 +9,20 @@ Rails.application.routes.draw do
 
   get "up" => "rails/health#show", as: :rails_health_check
 
+
+##ramen
   get 'ramen/index' => 'ramen#index'
 
   get 'ramen/link'=> 'ramen#link'
 
   get 'ramen'=>'ramen#index'
-
+##ramen
 
   get 'tweets/:tweet_id/likes' => 'likes#create'
   get 'tweets/:tweet_id/likes/:id' => 'likes#destroy'
 
   resources :tweets do
+    collection { get :random }
     resources :likes, only: [:create, :destroy]
     resources :comments, only: [:create]
   end
@@ -29,7 +32,11 @@ Rails.application.routes.draw do
 
   get 'maps/index' => 'maps#index'
   resources :maps, only: [:index]
-   root to: 'tweets#index'
+  
+  resources :posts
+
+  root to: 'tweets#index'
 end
+
 
 

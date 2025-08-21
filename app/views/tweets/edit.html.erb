@@ -1,10 +1,10 @@
 <%= stylesheet_link_tag 'tweets_edit', :media => "all" %>
 <%= form_for @tweet do |f| %>
 
-<%= f.label :name %>
+<%= f.label :name,"店名" %>
 <%= f.text_field :name, size: 140 %>
 
-<%= f.label :image %>
+<%= f.label :image%>
 <%= f.file_field :image  %><br>
 
 <%= f.label :address %>
@@ -12,5 +12,89 @@
 
 <%= f.label :money %>
 <%= f.text_field :money, size: 140 %>
+
+<div class='form-group'>
+        <%= f.collection_check_boxes(:tag_ids, Tag.all, :id, :name) do |tag| %>
+            <div class='form-check'>
+                <%= tag.label class: 'form-check-label' do %>
+                    <%= tag.check_box class: 'form-check-input' %>
+                    <%= tag.text %>
+                <% end %>
+            </div>
+        <% end %>
+</div>
   <%= f.submit "編集する" %>
+
+
+
+<%# ========== ここから地図関連 ========== %>
+  <div id="map"></div>
+  <%= f.hidden_field :lat, id: 'tweet_lat' %>
+  <%= f.hidden_field :lng, id: 'tweet_lng' %>
+  <style>
+    #map {
+      height: 400px; /* サイズを調整 */
+    }
+  </style>
+  <script>
+  let map;
+let marker;
+function initMap() {
+  const savedLat = parseFloat(document.getElementById('tweet_lat').value);
+  const savedLng = parseFloat(document.getElementById('tweet_lng').value);
+  
+  const defaultLocation = (!isNaN(savedLat) && !isNaN(savedLng)) ?
+    { lat: savedLat, lng: savedLng } :
+    { lat: 35.681236, lng: 139.767125 };
+  map = new google.maps.Map(document.getElementById('map'), {
+    center: defaultLocation,
+    zoom: 15,
+  });
+  marker = new google.maps.Marker({
+    position: defaultLocation,
+    map: map,
+  });
+  // ========== オートコンプリート処理 ==========
+  // 入力欄のHTML要素を取得
+
+  const input = document.getElementById("name_field");
+  const autocomplete = new google.maps.places.Autocomplete(input, {
+    fields: ["geometry", "name", "formatted_address"], 
+  });
+
+  autocomplete.addListener("place_changed", () => {
+    const place = autocomplete.getPlace();
+    if (!place.geometry || !place.geometry.location) {
+      window.alert("「" + place.name + "」の位置情報が見つかりませんでした。");
+      return;
+    }
+    document.getElementById('name_field').value = place.name;
+    map.setCenter(place.geometry.location);
+    marker.setPosition(place.geometry.location);
+
+    if (place.formatted_address) {
+      document.getElementById('address_field').value = place.formatted_address;
+    }
+
+    // 隠しフィールドに緯度と経度を設定
+    document.getElementById('tweet_lat').value = place.geometry.location.lat();
+    document.getElementById('tweet_lng').value = place.geometry.location.lng();
+  });
+
+  // ========== マーカーのドラッグ終了イベント ==========
+  marker.addListener('dragend', function(e) {
+    // ドラッグ後の緯度経度を取得して隠しフィールドに設定
+    const lat = e.latLng.lat();
+    const lng = e.latLng.lng();
+    document.getElementById('tweet_lat').value = lat;
+    document.getElementById('tweet_lng').value = lng;
+  });
+}
+    
+  </script>
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCvVUlxWFxR-sCijlaQmW_FSbet_Qv2aGY&callback=initMap&libraries=places" async defer></script>
+  <%# ========== ここまで地図関連 ========== %>
+  
 <% end %>
+
+<%= link_to "Tweet一覧に戻る", tweets_path %>

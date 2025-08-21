@@ -1,99 +1,185 @@
 <%= stylesheet_link_tag 'tweets_index', :media => "all" %>
-<h1>飲食店一覧</h1>
-<%= button_to 'ログアウト', destroy_user_session_path, method: :delete %>
 
 
-
-<h3>飲食店を検索</h3>
- <%= form_tag({controller:"tweets",action:"index"}, method: :get) do %>
-   <%= text_field_tag :search %>
-   <%= submit_tag '検索する'  %>
-<% end %>
-
-<%= link_to "新規投稿へ", new_tweet_path %>
-<%= page_entries_info @tweets %>
-<%= paginate @tweets %>
-
-  
-
-
-
-<div class="tweets-container">
-<h3>飲食店一覧</h3>
-  <% @tweets.each do |t| %>
-    <div class="tweet">
-      <div class="main-box">
-        <div class="left-container">
-          <%= t.name %><br>
-          <%= t.address %><br>
-          <%= t.money %><br>      
-          <% if t.image.attached? %>
-          <%= image_tag t.image, size: '150x100'%>
-          <% end %>
-        </div>
-        <div class="right-container">
-          <%= link_to "詳細", tweet_path(t.id) %>
-          <%= link_to "編集", edit_tweet_path(t.id) %>
-          <%= button_to "削除する", tweet_path(t.id), method: :delete %>
-          <p class="time"><%= t.created_at %></p>
-        </div>
-        
-      </div>  
-    </div>
-    <% if t.user.image.attached? %>
-     <%= image_tag  t.user.image, size: '150x100'%>
-    <% end %>
-
-     <%= link_to t.user.name, user_path(t.user.id) %> 
-     <%= t.user.email %>
-
-   
-      
-  <% if user_signed_in? %>
-
-      <% if current_user.already_liked?(t) %>
-          <%= link_to tweet_like_path(id: t.id, tweet_id: t.id), method: :delete do %>
-              <i class="fas fa-heart"></i><%= t.likes.count %>
-          <% end %>
-      <% else %>
-          <%= link_to tweet_likes_path(id: t.id, tweet_id: t.id), method: :post do %>
-              <i class="far fa-heart"></i><%= t.likes.count %>
-          <% end %>
-      <% end %>
-  <% else %>
-      <i class="far fa-heart"></i><%= t.likes.count %>
-  <% end %>
-  
-
-    <%= t.created_at %>
-    <%= link_to "詳細へ", tweet_path(t.id) %> 
-    </div>
-
-    <% if user_signed_in? && current_user.id == t.user_id %>
-      <%= link_to "編集する", edit_tweet_path(t.id) %>
-      <%= button_to "削除する", tweet_path(t.id), method: :delete %>
-    <% end %>
+<div class="main-visual">
+  <%= image_tag "外食：和食.jpg", alt: "外食：和食.jpg", class: "main-visual-image" %>
+  <div class="main-visual-text">
+    <span class="u1">すぐにお店が決まる✨</span><br>
+    <span class="u2">店が決まらなくて困っているあなたに</span>
   </div>
-  <% end %>
-  
 </div>
 
-      
+
+<div class="page-container">
+    <h1>飲食店一覧</h1>
 
     
+    <% if user_signed_in? %>
+      <%= button_to 'ログアウト', destroy_user_session_path, method: :delete, class:"btn-square-pop" %>  
+    <% else %>
+      <%= button_to "ログイン", new_user_session_path, method: :get,class:"btn-square-pop" %>
+    <% end %>
 
 
+    <h3>ワード検索</h3>
+      <div class="kensakuform">
+      <%= form_tag({controller:"tweets",action:"index"}, method: :get) do %>
+        <%= text_field_tag :search %>
+        <%= submit_tag '検索する',class:"btn-square-pop"  %>
+      <% end %>
+      </div>
+
+    <% if @selected_tags.present? %>
+      <p>選択中のタグ:
+        <% @selected_tags.each do |tag| %>
+          <span>#<%= tag.name %></span>
+        <% end %>
+      </p>
+      
+      <%= link_to "タグを解除", tweets_path ,class:"btn-square-pop"%>
+    <% end %>
+
+      <%= page_entries_info @tweets %>
+      <%= paginate @tweets %><br>
+ 
+      
+    <div class="tweets-container">
+      <h3>一覧</h3>
+        <% @tweets.each do |t| %>
+          <div class="tweet">
+            <div class="main-box">
+              <div class="left-container">
+                <p>店名：<%= t.name %></p>
+                <p>住所：<%= t.address %></p>
+                <p>価格帯：<%= t.money %></p>      
+                <% if t.image.attached? %>
+                  <%= image_tag t.image, size: '150x100'%>
+                <% end %>
+              </div>
+
+              <div class="right-container">
+                <%= link_to "詳細", tweet_path(t.id) ,class:"btn-square-pop"%>
+                <% if user_signed_in? && current_user.id == t.user_id %>
+                  <%= link_to "編集", edit_tweet_path(t.id) ,class:"btn-square-pop"%>
+                  <%= button_to "削除する", tweet_path(t.id), method: :delete ,class:"btn-square-pop"%>
+                <% end %> 
+              </div>
+
+              <div class="like-container">
+                <% if user_signed_in? %>
+                  <% if current_user.already_liked?(t) %>
+                    <%= link_to tweet_like_path(id: t.id, tweet_id: t.id), method: :delete do %>
+                      <i class="fas fa-heart"></i><%= t.likes.count %>
+                    <% end %>
+                  <% else %>
+                    <%= link_to tweet_likes_path(id: t.id, tweet_id: t.id), method: :post do %>
+                      <i class="far fa-heart"></i><%= t.likes.count %>
+                    <% end %>
+                  <% end %>
+                <% else %>
+                  <i class="far fa-heart"></i><%= t.likes.count %>
+                <% end %>
+              </div>
+            </div>
+          </div>     
+        <% end %>
+    </div>
+
+</div>      
+
+<div class="tag-container">
   <%= form_tag({controller:"tweets",action:"index"}, method: :get) do %>
     <% Tag.all.each do |t| %>
         <li><%= check_box :tag_ids, t.name %><%= t.name %></li>
     <% end %>
-    <%= submit_tag '検索' %>
+    <%= submit_tag '検索',class:"btn-square-pop" %>
 <% end %>
 
-<%= form_tag({controller:"tweets",action:"index"}, method: :get) do %>
-    <%= text_field_tag :tag %>
-    <%= submit_tag 'タグを追加' %>
-<% end %>
+  <%= form_tag({controller:"tweets",action:"index"}, method: :get) do %>
+      <%= text_field_tag :tag %>
+      <%= submit_tag 'タグを追加',class:"btn-square-pop" %>
+  <% end %>
+
+  <% if @selected_tags.present? %>
+    <%= link_to "タグを解除", tweets_path,class:"btn-square-pop" %>
+  <% end %>
+    
+</div>
+
+<%= link_to "新規投稿へ", new_tweet_path ,class:"btn-square-pop"%>
+<div style="height:50px;"></div>
+
+<div class="rannkinngu">
+  <h3>いいね数ランキング</h3>
+    <% @tweets.each do |tweet| %>
+      <p>店名：<%= tweet.name %></p>
+      <%= link_to "詳細", tweet_path(tweet.id) ,class:"btn-square-pop"%>
+    <% end %>
+</div>
 
 
 
+
+<h3>地図</h3>
+<div id='map'></div>
+
+
+<style>
+#map {
+  height: 600px;
+  width: 100%;
+}
+</style>
+
+<!-- js部分 -->
+<script>
+    function initMap() {
+
+      //初期表示位置
+      let latlng = new google.maps.LatLng(34.714, 135.22);
+      //デザイン
+      let styles = [
+           {
+            stylers: [
+             { "saturation": 0 },
+             { "lightness": 0 }
+            ]
+           }
+          ];
+
+      let map = new google.maps.Map(document.getElementById('map'), {
+          zoom: 12,
+          styles: styles,
+          center: latlng
+      });
+      let transitLayer = new google.maps.TransitLayer();
+      transitLayer.setMap(map);
+
+//複数マーカー ここから
+      <% @tweets.each do |tweet|%>
+        ( function() { 
+          let markerLatLng = { lat: <%= tweet.lat %>, lng: <%= tweet.lng %> }; // 緯度経度のデータ作成
+          let marker = new google.maps.Marker({ 
+            position: markerLatLng, 
+            map: map 
+          });
+//マーカーをクリックしたとき、詳細情報を表示
+          let infowindow = new google.maps.InfoWindow({
+            position: markerLatLng,
+            content: "<a href='<%= tweet_url(tweet.id) %>' target='_blank'><%= tweet.body %></a>"
+          }); //ここで詳細ページへのリンクを表示させる
+          marker.addListener('click', function() {
+            infowindow.open(map, marker);
+          });
+
+       })();
+      <% end %>
+      //複数マーカー ここまで  
+  }
+   
+  </script>
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCvVUlxWFxR-sCijlaQmW_FSbet_Qv2aGY&callback=initMap&libraries=places" async defer></script>
+  <%# ========== ここまで地図関連 ========== %>
+  
+
+<%= link_to 'おまかせで選ぶ', random_tweets_path, class: 'btn btn-random' %>

@@ -1,3 +1,4 @@
+<%= stylesheet_link_tag 'users_new', :media => "all" %>
 <h2>ログイン</h2>
 <p>※登録したメールアドレスとパスワードを入力してください。</p>
 
@@ -19,9 +20,9 @@
     </div>
   <% end %>
 
-  <div class="actions">
-    <%= f.submit "Log in" %>
-  </div>
+
+<%= button_tag "ログイン", type: "submit", class: "btn-square-pop" %>
+
 <% end %>
 
 <%= render "users/shared/links" %>

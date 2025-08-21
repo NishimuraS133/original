@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css?family=M+PLUS+Rounded+1c');
 /*
  * This is a manifest file that'll be compiled into application.css, which will include all the files
  * listed below.
@@ -13,33 +14,43 @@
  *= require_tree .
  *= require_self
  */
+ *{
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+}
  * {
   padding: 0;
   margin: 0;
 }
 body {
   min-height: 100vh;
+  color:rgb(58, 58, 58);
   position: relative;
   font-family: "Hiragino Kaku Gothic Pro", "ヒラギノ角ゴ Pro W3", "メイリオ",
     Meiryo, "ＭＳ Ｐゴシック", sans-serif;
   display: flex;
   flex-direction: column;
+  padding-bottom: 30px;
 }
+
 header {
-  background-color: #00acee;
-  height: 80px;
+  background-color:#fd9535 ;
+  height: 100px;
   font-weight: bold;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-family: 'Kosugi Maru', sans-serif;  
+  font-weight: 800;
+  font-size: 20px;
+  
 }
 header a {
-  color: white; 
+  color:white;
   text-decoration: none; 
 }
 header h1 {
-  color: white;
-  margin-left: 20px;
+  color:white;
+  margin-left: 10px;
 }
 .header-list {
   display: flex;
@@ -55,11 +66,47 @@ header li {
 footer {
   color: white;
   height: 30px;
-  background-color: #000;
+  background-color:#fd9535;
   bottom: 0;
   width: 100%;
   display: flex;
   align-items: center;
   position: fixed;
   justify-content: flex-end;
+  
+}
+
+.main-visual {
+  position: relative;
+  width: 100%;
+  height: 400px; /* 好きな高さに調整してください */
+  overflow: hidden;
+}
+
+.main-visual-image {
+  opacity:0.5;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* 画像を枠いっぱいにトリミングして拡大縮小 */
+  display: block;
+}
+
+.main-visual-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color:rgb(58, 58, 58) ;
+  text-align: center;
+  text-shadow: 0 0 8px rgba(0,0,0,0.7);
+}
+
+.main-visual-text h1 {
+  font-size: 3rem;
+  margin: 0;
+}
+
+.main-visual-text p {
+  font-size: 1.5rem;
+  margin-top: 0.5rem;
 }
